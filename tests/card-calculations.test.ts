@@ -1,0 +1,10 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {availableCredit,monthlyUsage,statementKey,stillToReserve} from "../lib/card-calculations.ts";
+const spend={type:"credit" as const,amountCents:30000,date:"2026-08-26"},reserve={type:"debit" as const,amountCents:10000,date:"2026-08-26"};
+test("spend reduces available credit",()=>assert.equal(availableCredit(100000,[spend]),70000));
+test("reserve does not change available credit",()=>assert.equal(availableCredit(100000,[spend,reserve]),70000));
+test("payment increases available credit",()=>assert.equal(availableCredit(100000,[spend],10000),80000));
+test("still to reserve is spending minus reserved",()=>assert.equal(stillToReserve([spend,reserve]),20000));
+test("August usage follows transaction month",()=>assert.equal(monthlyUsage([spend],"2026-08"),30000));
+test("after cutoff rolls to next statement",()=>assert.equal(statementKey("2026-08-26",5),"2026-09"));
+test("cutoff day stays in its statement",()=>assert.equal(statementKey("2026-08-05",5),"2026-08"));
